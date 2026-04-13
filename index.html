@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Português para Concursos - Módulo 21</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-option {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col text-slate-900">
+
+    <!-- Container Principal -->
+    <div id="app" class="max-w-md mx-auto w-full flex-grow flex flex-col p-4 sm:p-6">
+        
+        <!-- Tela Inicial (Capa) -->
+        <div id="home-screen" class="flex-grow flex flex-col justify-center items-center text-center space-y-8 animate-fade py-10">
+            
+            <div class="space-y-4">
+                <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                    Simulador de <span class="text-blue-600">Português</span>
+                </h1>
+                <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest bg-slate-200/50 px-4 py-2 rounded-full inline-block">
+                    Módulo 21: Gêneros e Tipologia Textual
+                </h2>
+                
+                <div class="p-6 bg-blue-50 rounded-3xl border border-blue-100 mt-6 shadow-sm">
+                    <p class="text-blue-800 italic font-medium leading-relaxed">
+                        "Dominar os gêneros e tipos textuais é enxergar a alma do texto. Cada estrutura compreendida é um diferencial no caminho da sua aprovação. Vamos em frente!"
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-full space-y-3 pt-6">
+                <button onclick="startQuiz(false)" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-5 rounded-2xl shadow-lg shadow-blue-200 text-xl transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <span>Começar Módulo 21</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                </button>
+                <button id="resume-btn" onclick="startQuiz(true)" class="hidden w-full bg-white border-2 border-slate-200 text-slate-700 font-bold py-4 rounded-2xl text-lg hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
+                    Continuar progresso salvo
+                </button>
+            </div>
+        </div>
+
+        <!-- Tela do Quiz -->
+        <div id="quiz-screen" class="hidden flex-grow flex flex-col animate-fade">
+            <div class="flex flex-col gap-4 mb-6">
+                <div class="flex justify-between items-center">
+                    <span id="progress-text" class="text-xs font-bold text-blue-600 uppercase tracking-wider bg-blue-50 px-3 py-1.5 rounded-lg">Questão 1/15</span>
+                    <div class="flex items-center gap-2 text-slate-500 font-mono font-bold bg-slate-100 px-3 py-1.5 rounded-lg text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span id="timer">00:00</span>
+                    </div>
+                </div>
+                <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-blue-600 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-4">
+                <h2 id="question-text" class="text-lg font-bold text-slate-800 leading-relaxed mb-6">Enunciado?</h2>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+
+            <!-- Feedback / Gabarito -->
+            <div id="feedback-panel" class="hidden mb-6 animate-fade">
+                <div class="bg-slate-800 text-white rounded-2xl p-5 shadow-lg">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div id="status-icon" class="rounded-full p-1"></div>
+                        <span id="status-label" class="font-bold uppercase text-xs tracking-widest"></span>
+                    </div>
+                    <p id="explanation-text" class="text-slate-300 text-sm leading-relaxed italic"></p>
+                </div>
+            </div>
+            
+            <button id="next-btn" onclick="handleNext()" disabled class="w-full bg-slate-200 text-slate-400 font-bold py-4 rounded-2xl text-lg transition-all mb-8 cursor-not-allowed">
+                Próxima Questão
+            </button>
+        </div>
+
+        <!-- Tela de Resultado -->
+        <div id="result-screen" class="hidden flex-grow flex flex-col justify-center items-center text-center space-y-6 animate-fade">
+            <div id="result-badge" class="w-24 h-24 rounded-full flex items-center justify-center text-4xl shadow-xl">🏆</div>
+            <div class="space-y-2">
+                <h2 class="text-3xl font-black text-slate-900">Módulo 21 Concluído!</h2>
+                <p id="performance-msg" class="text-slate-500 font-medium"></p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 w-full">
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+                    <p class="text-slate-400 text-xs font-bold uppercase mb-1">Acertos</p>
+                    <div class="text-3xl font-black text-blue-600"><span id="final-score">0</span>/15</div>
+                </div>
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+                    <p class="text-slate-400 text-xs font-bold uppercase mb-1">Tempo Total</p>
+                    <div id="final-time" class="text-3xl font-black text-slate-800">00:00</div>
+                </div>
+            </div>
+
+            <button onclick="restartQuiz()" class="w-full bg-slate-900 hover:bg-black text-white font-bold py-5 rounded-2xl shadow-lg text-xl transition-all active:scale-95">
+                Refazer Simulado
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "01. Um texto que tem como objetivo principal convencer o leitor sobre um ponto de vista, utilizando argumentos e dados, pertence à tipologia:", a: ["Narrativa.", "Dissertativa-argumentativa.", "Descritiva.", "Injuntiva."], c: 1, f: "A alternativa correta é a (B). A tipologia dissertativa-argumentativa foca na defesa de uma ideia (tese) por meio de argumentos lógicos para convencer o interlocutor. Na (A), o foco é contar um fato; na (C), é caracterizar algo; na (D), é dar instruções." },
+            { q: "02. Qual a diferença principal entre \"Tipo Textual\" e \"Gênero Textual\"?", a: ["Não há diferença, são sinônimos.", "Tipo é a estrutura gramatical (narração, descrição); Gênero é a função social (carta, e-mail, receita).", "Gênero é a estrutura fixa; Tipo é a forma como o texto é enviado.", "Tipo refere-se apenas a textos literários."], c: 1, f: "A alternativa correta é a (B). Tipos textuais são limitados (narração, descrição, dissertação, injunção, exposição). Já os gêneros são infinitos, pois dependem da situação de comunicação no dia a dia (e-mail, notícia, bula)." },
+            { q: "03. Receitas culinárias, manuais de instrução e editais de concursos são exemplos de textos:", a: ["Expositivos.", "Injuntivos (ou instrucionais).", "Narrativos.", "Preditivos."], c: 1, f: "A alternativa correta é a (B). Textos injuntivos têm a finalidade de orientar, instruir ou comandar o leitor a realizar uma tarefa." },
+            { q: "04. O gênero textual \"Crônica\" caracteriza-se por:", a: ["Relatar fatos cotidianos com uma linguagem leve, muitas vezes reflexiva ou irônica.", "Apresentar dados científicos e rigorosos sobre a fauna e flora.", "Ser um texto exclusivamente jurídico.", "Listar ingredientes para o preparo de um alimento."], c: 0, f: "A alternativa correta é a (A). A crônica é um gênero híbrido entre o jornalismo e a literatura, focando em eventos banais do dia a dia sob um olhar sensível ou crítico." },
+            { q: "05. Em um texto NARRATIVO, os elementos essenciais são:", a: ["Tese, antítese e conclusão.", "Personagens, tempo, espaço, enredo e narrador.", "Ingredientes, modo de preparo e rendimento.", "Argumentos, contra-argumentos e dados estatísticos."], c: 1, f: "A alternativa correta é a (B). Para haver narração, precisamos de alguém que conte (narrador) uma história (enredo) com pessoas (personagens) em algum lugar (espaço) e momento (tempo)." },
+            { q: "06. O texto que apenas apresenta informações sobre um assunto, sem a intenção de defender uma opinião, é:", a: ["Dissertativo-expositivo.", "Dissertativo-argumentativa.", "Injuntivo.", "Descritivo."], c: 0, f: "A alternativa correta é a (A). O foco aqui é apenas informar ou explicar um conceito (exposição), sem o debate de opiniões que caracteriza a argumentação." },
+            { q: "07. O gênero \"Conto\" diferencia-se do \"Romance\" principalmente por:", a: ["Ser mais longo e complexo.", "Ser uma narrativa curta com poucas personagens e conflito único.", "Não possuir narrador.", "Ser obrigatoriamente uma história real."], c: 1, f: "A alternativa correta é a (B). O conto é marcado pela brevidade e pela unidade de ação. O romance é uma estrutura longa com várias tramas paralelas." },
+            { q: "08. Qual das alternativas abaixo apresenta um gênero do domínio JORNALÍSTICO?", a: ["Poema.", "Notícia.", "Receita médica.", "Contrato de aluguel."], c: 1, f: "A alternativa correta é a (B). A notícia tem como base a informação de interesse público e imediato, circulando em meios de comunicação." },
+            { q: "09. Um texto que utiliza muitos adjetivos para \"pintar\" uma cena ou objeto na mente do leitor é predominantemente:", a: ["Narrativo.", "Descritivo.", "Dissertativo.", "Dialogal."], c: 1, f: "A alternativa correta é a (B). A descrição foca nas características sensoriais (cores, formas, sensações) para construir uma imagem para o leitor." },
+            { q: "10. O \"Artigo de Opinião\" é um gênero onde o autor:", a: ["Narra uma história de ficção.", "Expõe sua opinião pessoal sobre um tema relevante, assinando o texto.", "Apenas relata um fato sem emitir juízo de valor.", "Dá instruções de como usar um aparelho."], c: 1, f: "A alternativa correta é a (B). É um gênero argumentativo jornalístico onde a subjetividade é permitida e o autor se responsabiliza pelo que escreve." },
+            { q: "11. A principal característica da \"Charge\" é:", a: ["Apenas o uso de linguagem verbal.", "O uso de linguagem mista (verbal e não verbal) para criticar um fato atual com humor.", "Ser um texto longo e puramente informativo.", "Não possuir nenhum teor crítico."], c: 1, f: "A alternativa correta é a (B). A charge precisa de uma imagem e, geralmente, de um texto curto para satirizar um evento político ou social recente." },
+            { q: "12. O gênero \"Editorial\" de um jornal representa:", a: ["A opinião de um leitor específico.", "A opinião oficial do veículo de comunicação (jornal ou revista).", "Uma propaganda de produtos.", "Um classificado de empregos."], c: 1, f: "A alternativa correta é a (B). Diferente do artigo de opinião, o editorial não é assinado por uma pessoa, mas representa a postura da empresa jornalística." },
+            { q: "13. A \"Carta Argumentativa\" diferencia-se da \"Dissertação\" tradicional por possuir:", a: ["Um interlocutor definido (destinatário) e marcas de interlocução.", "Apenas linguagem formal.", "Ausência de argumentos.", "Estrutura de poema."], c: 0, f: "A alternativa correta é a (A). Enquanto a dissertação é um texto para um público geral, a carta argumentativa tem cabeçalho, vocativo (Prezado Senhor) e despedida." },
+            { q: "14. Qual gênero abaixo foca na trajetória de vida de uma pessoa, escrita por ela mesma?", a: ["Biografia.", "Autobiografia.", "Relatório.", "Resenha."], c: 1, f: "A alternativa correta é a (B). O prefixo \"auto\" indica que a própria pessoa narra sua história." },
+            { q: "15. A \"Resenha Crítica\" tem como função:", a: ["Resumir uma obra e apresentar uma avaliação/análise sobre ela.", "Apenas copiar o índice de um livro.", "Narrar a vida do autor do livro.", "Vender o livro através de anúncios."], c: 0, f: "A alternativa correta é a (A). Além de informar do que se trata a obra, o autor da resenha emite um parecer recomendando-a ou não." }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timerSeconds = 0;
+        let timerInterval;
+        let answered = false;
+
+        const homeScreen = document.getElementById('home-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const resumeBtn = document.getElementById('resume-btn');
+        const timerEl = document.getElementById('timer');
+        const feedbackPanel = document.getElementById('feedback-panel');
+
+        window.onload = () => {
+            if (localStorage.getItem('quiz_module21_progress')) {
+                resumeBtn.classList.remove('hidden');
+            }
+        };
+
+        function startQuiz(resume = false) {
+            homeScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            if (resume && localStorage.getItem('quiz_module21_progress')) {
+                const data = JSON.parse(localStorage.getItem('quiz_module21_progress'));
+                currentQuestion = data.currentQuestion;
+                score = data.score;
+                timerSeconds = data.timerSeconds;
+            } else {
+                currentQuestion = 0;
+                score = 0;
+                timerSeconds = 0;
+                localStorage.removeItem('quiz_module21_progress');
+            }
+
+            startTimer();
+            showQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+                const secs = (timerSeconds % 60).toString().padStart(2, '0');
+                timerEl.innerText = `${mins}:${secs}`;
+                saveProgress();
+            }, 1000);
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            answered = false;
+            
+            document.getElementById('question-text').innerText = (currentQuestion + 1 < 10 ? '0' : '') + (currentQuestion + 1) + ". " + q.q.split(". ")[1];
+            document.getElementById('progress-text').innerText = `Questão ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            
+            feedbackPanel.classList.add('hidden');
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = "w-full bg-slate-200 text-slate-400 font-bold py-4 rounded-2xl text-lg transition-all cursor-not-allowed";
+
+            q.a.forEach((option, index) => {
+                const letter = String.fromCharCode(65 + index);
+                const button = document.createElement('button');
+                button.className = "btn-option w-full flex items-center p-4 border-2 border-slate-200 rounded-2xl text-left hover:border-blue-400 hover:bg-blue-50 transition-all group";
+                button.innerHTML = `
+                    <span class="badge w-10 h-10 flex items-center justify-center rounded-xl border-2 border-slate-200 bg-slate-50 mr-4 font-bold text-slate-500 group-hover:border-blue-300 transition-colors">${letter}</span>
+                    <span class="text-slate-700 font-semibold">${option}</span>
+                `;
+                button.onclick = () => checkAnswer(index, button);
+                container.appendChild(button);
+            });
+        }
+
+        function checkAnswer(index, element) {
+            if (answered) return;
+            answered = true;
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.btn-option');
+
+            if (index === q.c) {
+                score++;
+                element.classList.replace('border-slate-200', 'border-green-500');
+                element.classList.add('bg-green-50');
+                element.querySelector('.badge').className = "badge w-10 h-10 flex items-center justify-center rounded-xl bg-green-500 text-white mr-4 font-bold";
+                showFeedback(true, q.f);
+            } else {
+                element.classList.replace('border-slate-200', 'border-red-500');
+                element.classList.add('bg-red-50');
+                element.querySelector('.badge').className = "badge w-10 h-10 flex items-center justify-center rounded-xl bg-red-500 text-white mr-4 font-bold";
+                
+                buttons[q.c].classList.replace('border-slate-200', 'border-green-500');
+                buttons[q.c].classList.add('bg-green-50');
+                buttons[q.c].querySelector('.badge').className = "badge w-10 h-10 flex items-center justify-center rounded-xl bg-green-500 text-white mr-4 font-bold";
+                showFeedback(false, q.f);
+            }
+
+            buttons.forEach(btn => btn.classList.remove('hover:border-blue-400', 'hover:bg-blue-50'));
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = false;
+            nextBtn.className = "w-full bg-blue-600 text-white font-bold py-4 rounded-2xl text-lg shadow-lg shadow-blue-200 transition-all active:scale-95";
+            saveProgress();
+        }
+
+        function showFeedback(correct, text) {
+            feedbackPanel.classList.remove('hidden');
+            const icon = document.getElementById('status-icon');
+            const label = document.getElementById('status-label');
+            const explanation = document.getElementById('explanation-text');
+
+            if (correct) {
+                icon.className = "rounded-full p-1 bg-green-500 text-white";
+                icon.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>';
+                label.innerText = "Você acertou!";
+                label.className = "font-bold uppercase text-xs tracking-widest text-green-400";
+            } else {
+                icon.className = "rounded-full p-1 bg-red-500 text-white";
+                icon.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" /></svg>';
+                label.innerText = "Atenção:";
+                label.className = "font-bold uppercase text-xs tracking-widest text-red-400";
+            }
+            explanation.innerText = text;
+        }
+
+        function handleNext() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResult();
+            }
+        }
+
+        function saveProgress() {
+            const data = {
+                currentQuestion,
+                score,
+                timerSeconds
+            };
+            localStorage.setItem('quiz_module21_progress', JSON.stringify(data));
+        }
+
+        function showResult() {
+            clearInterval(timerInterval);
+            localStorage.removeItem('quiz_module21_progress');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-time').innerText = timerEl.innerText;
+
+            const ratio = (score / questions.length) * 10;
+            const msg = document.getElementById('performance-msg');
+            const badge = document.getElementById('result-badge');
+
+            if (ratio < 5) {
+                msg.innerText = "Precisa melhorar. Foque na distinção entre tipos e gêneros textuais!";
+                badge.innerText = "📚";
+                badge.className = "w-24 h-24 rounded-full flex items-center justify-center text-4xl shadow-xl bg-orange-100";
+            } else if (ratio < 8) {
+                msg.innerText = "Bom desempenho! Você conhece bem as estruturas dos textos.";
+                badge.innerText = "🥈";
+                badge.className = "w-24 h-24 rounded-full flex items-center justify-center text-4xl shadow-xl bg-blue-100";
+            } else {
+                msg.innerText = "Excelente! Você é um mestre da Tipologia Textual!";
+                badge.innerText = "🏆";
+                badge.className = "w-24 h-24 rounded-full flex items-center justify-center text-4xl shadow-xl bg-green-100";
+            }
+        }
+
+        function restartQuiz() {
+            localStorage.removeItem('quiz_module21_progress');
+            resumeBtn.classList.add('hidden');
+            startQuiz(false);
+        }
+    </script>
+</body>
+</html>
